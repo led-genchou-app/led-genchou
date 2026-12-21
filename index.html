@@ -38,11 +38,15 @@ main{padding:16px;flex:1}
 .btn.p{background:var(--red);border-color:var(--red);color:#fff}
 .btn.k{background:var(--deep);border-color:var(--deep);color:#fff}
 .btn.o{background:var(--org);border-color:var(--org);color:#fff}
-.zlist{border-top:1px solid var(--line)}.zlist button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 6px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:17px;font-weight:700}.zlist button small{font-weight:400;font-size:13px;color:var(--sub);white-space:nowrap}.zlist button.on{background:var(--red);color:#fff}.zlist button.on small{color:#fff}
+.zlist{border-top:1px solid var(--line)}.zlist button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 6px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:19px;font-weight:700}.zlist button small{font-weight:400;font-size:14px;color:var(--sub);white-space:nowrap}.zlist button.on{background:var(--red);color:#fff}.zlist button.on small{color:#fff}
 .skin{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
 html[data-skin=classic]{--bg:#fff;--page:#fff;--ink:#111;--sub:#6b6b6b;--line:#dcdcdc;--card:#f4f4f4;--red:#e4002b;--deep:#111;--soft:#fff;--sky:#111;--warn:#b3001f}
 @media (prefers-color-scheme:dark){html[data-skin=classic]{--bg:#0e0e0e;--page:#0e0e0e;--ink:#f2f2f2;--sub:#a3a3a3;--line:#2c2c2c;--card:#1a1a1a;--red:#ff3355;--deep:#f2f2f2;--soft:#0e0e0e;--sky:#f2f2f2;--warn:#ff6b81}}
 html[data-skin=classic] header.top{border-bottom:3px solid var(--ink);box-shadow:none}html[data-skin=classic] .stats,html[data-skin=classic] .sum{border-top-color:var(--ink)}html[data-skin=classic] .btn.k{color:var(--bg)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{min-height:54px;border:2px solid var(--line);background:var(--bg);border-radius:12px;font-size:16px;font-weight:700;color:var(--ink);padding:4px}.tiles button.on{background:var(--red);border-color:var(--red);color:#fff}
+.acc{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;padding:8px 12px;margin-top:8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:19px;font-weight:800;text-align:left}.acc small{font-size:12px;font-weight:400;color:var(--sub);margin-left:10px}.acc i{font-style:normal;font-size:24px;line-height:1;transition:transform .15s;color:var(--sub)}.acc.open{border-color:var(--red);border-bottom-left-radius:0;border-bottom-right-radius:0}.acc.open i{transform:rotate(180deg);color:var(--red)}.acc.has span:after{content:'●';color:var(--red);font-size:12px;margin-left:8px;vertical-align:middle}
+.zlist.in{border:2px solid var(--red);border-top:0;border-radius:0 0 12px 12px;padding:0 8px}.zlist.in button:last-child{border-bottom:0}
+.cur.sel{margin-top:12px;font-size:16px}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.cats button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 12px;font-size:13px;min-height:36px}.cats button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .btn.s{flex:0 0 auto}
 .btn:disabled{opacity:.35}
@@ -163,12 +167,29 @@ const DN=n=>{if(!n)return[''];let m;
  if(n==='キセノンボールランプ')return['キセノンランプ'];
  return[n]};
 const NM=()=>{try{return localStorage.getItem('led-nm')||'zero'}catch(e){return 'zero'}};
+// ===== 画面上のランプ分類 =====
+const FAMS=['シリカ','クリプトン','ハロゲン','ミニレフ','ビーム','ボール球','シャンデリア','ナツメ球'];
+const UIC=[['蛍光灯',[{k:'直管',z:['直管蛍光灯']},{k:'FHT',z:['FHT']},{k:'FDL',z:['FDL']},{k:'FPL',z:['FPL']},{k:'FML',z:['FML']},{k:'サークルイン',z:['環形蛍光灯'],multi:1},{k:'エコ球',z:['電球型蛍光灯']}]],
+ ['HID',[{k:'水銀灯',z:['水銀灯','バラストレス水銀灯']}]],
+ ['電球・ハロゲン',FAMS.map(k=>({k,z:[k],fam:1}))],
+ ['非常灯・誘導灯用',[{k:'ミニハロゲン',z:['非常灯用ミニハロゲン'],kind:1},{k:'キセノン',z:['キセノン'],kind:1}]]];
+const UI=UIC.flatMap(g=>g[1]);
+const uiByZ=c=>UI.find(u=>u.z.includes(c));
+const pfx=n=>n.replace(/\d+形$/,'');
+const famPfx=k=>{const u=UI.find(x=>x.k===k);return [...new Set(ZL.filter(x=>u.z.includes(x.c)).map(x=>pfx(x.n)))]};
+const famWs=p=>[...new Set(ZL.filter(x=>pfx(x.n)===p&&/\d+形$/.test(x.n)).map(x=>+x.n.match(/(\d+)形$/)[1]))].sort((a,b)=>a-b);
+const famBs=p=>[...new Set(ZL.filter(x=>pfx(x.n)===p).map(x=>x.b).filter(Boolean))];
+const gk=d=>d.replace(/\s*\d+(\.\d+)?(W|形)?/g,'').replace(/・$/,'')||d;
+function famSync(r){if(!r||!r.fam)return;if(r.w!==''&&r.w!=null){const n=r.fam+(+r.w)+'形',z=zfind(n);if(z){r.lamp=n;r.zi=z.i;r.custom=''}else{r.lamp=null;r.zi=null;r.custom=n}}else{r.lamp=null;r.zi=null;r.custom=''}}
+const hasL=r=>!!(r.lamp||r.custom||r.fam);
+const uiOf=r=>r.fam?r.fcat:(uiByZ(catOf(r))?.k||'');
 const QUICK={'非常灯':['ミニハロゲン9W(JE形)','ミニハロゲン10W(JE形)','ミニハロゲン13W(JE形)','ミニハロゲン23W(JE形)','ミニハロゲン30W(JE形)','直管20形蛍光灯','直管40形蛍光灯(FL)','直管40形蛍光灯(Hf32)','FDL13形','FHT24形'],
  '誘導灯':['直管10形蛍光灯','直管20形蛍光灯','直管40形蛍光灯(FL)','FPL9形','FPL13形','FPL18形','FPL27形','キセノンボールランプ']};
 const OLDMAP={FL40:'直管40形蛍光灯(FL)',FLR40:'直管40形蛍光灯(FLR)',FHF32:'直管40形蛍光灯(Hf32)',FL20:'直管20形蛍光灯',FLR20:'直管20形蛍光灯',FHF16:'直管20形蛍光灯(Hf16)',FLR110:'直管110形蛍光灯',FHF86:'直管110形蛍光灯(Hf86)',FL110:'直管110形蛍光灯',FHT24:'FHT24形',FHT32:'FHT32形',FHT42:'FHT42形',FHT57:'FHT57形',FDL13:'FDL13形',FDL18:'FDL18形',FDL27:'FDL27形','ハロゲン13W':'ミニハロゲン13W(JE形)','ハロゲン30W':'ミニハロゲン30W(JE形)',FL10:'直管10形蛍光灯',Hf32:'直管40形蛍光灯(Hf32)','キセノンランプ':'キセノンボールランプ'};
 function migrate(r){if(!r)return;let src=null;if(r.lamp==='非常灯'||r.lamp==='誘導灯'){r.kind=r.lamp;src=r.sub||null;r.lamp=null}else if(r.lamp&&!ZNAMES.has(r.lamp))src=r.lamp;
  if(src){const z=zfind(OLDMAP[src]||src);if(z){r.lamp=z.n;r.zi=z.i;r.base=z.b;if(z.wb!=null)r.w=z.wb;const o=String(src).replace(/^FHF/,'Hf');const d=DN(z.n).find(d=>d===o||d===o+'形');if(d)r.disp=d}else{r.lamp=null;r.custom=src}}
- if(r.lamp&&r.zi==null)r.zi=zfind(r.lamp)?.i;delete r.sub;delete r.ws}
+ if(r.lamp&&r.zi==null)r.zi=zfind(r.lamp)?.i;delete r.sub;delete r.ws;
+ if(r.lamp&&!r.fam){const z=zfind(r.lamp);if(z&&FAMS.includes(z.c)&&/\d+形$/.test(z.n)){r.fam=pfx(z.n);r.fcat=z.c;r.w=+z.n.match(/(\d+)形$/)[1]}}}
 const BASES=['G13','R17d','GZ10q','RX7s','G5','GX10q','GX24q','GY10q','G10q','JE','E11','E12','E14','E17','E26','E39','EZ10','GU5.3'];
 const WS=[9,13,18,20,25,27,32,35,40,47,60,100];
 const COLORS=['昼白','昼光','電球','濃電球','ナトリウム'];
@@ -202,14 +223,14 @@ const $=s=>document.querySelector(s);
 const row=()=>S.fac?.rows.find(r=>r.id===S.rowId);
 const today=()=>{const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
 const catOf=r=>ZL[r.zi]?.c||(r.lamp?zfind(r.lamp)?.c:'');
-const lampName=r=>r.custom||(r.lamp?(DN(r.lamp).includes(r.disp)?r.disp:DN(r.lamp)[0]):'');
-const outName=r=>NM()==='input'?lampName(r):(r.lamp||r.custom||'');
+const lampName=r=>r.fam?r.fam+(r.w!==''&&r.w!=null?` ${r.w}W`:''):r.custom||(r.lamp?(DN(r.lamp).includes(r.disp)?r.disp:DN(r.lamp)[0]):'');
+const outName=r=>r.fam?r.fam+(r.w!==''&&r.w!=null?(+r.w)+'形':''):NM()==='input'?lampName(r):(r.lamp||r.custom||'');
 const isTube=r=>TUBE_CATS.includes(catOf(r));
 const tubes=r=>(+r.units||0)*(+r.lights||1);
 const notes=r=>[...(r.notes||[]).map(n=>n==='吊下げ'&&r.hang?`吊下げ${r.hang}cm`:n),r.noteText].filter(Boolean).join(' / ');
 const ceil=r=>{const m=String(r.noteText||'').match(/(\d+(?:\.\d+)?)\s*[mｍ](?![mｍ])/);return m?m[1]+'m':''};
 const title=r=>(r.kind?r.kind+'：':'')+(lampName(r)||'ランプ未選択')+(isTube(r)||r.lights>1?` ${r.lights}灯`:'');
-const save=()=>db.putFac(S.fac);
+const save=()=>{(S.fac?.rows||[]).forEach(famSync);return db.putFac(S.fac)};
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function ask(msg,{input,val='',ok='OK',danger}={}){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="box"><p>${esc(msg)}</p>${input?`<input class="f" id="dlgIn" value="${esc(val)}" enterkeyhint="done">`:''}<div class="row"><button class="btn" data-x="0">キャンセル</button><button class="btn ${danger?'p':'k'}" data-x="1">${esc(ok)}</button></div></div>`;document.body.append(d);const i=d.querySelector('input');if(i)setTimeout(()=>i.focus(),50);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;const v=b?.dataset.x==='1';d.remove();res(v?(input?i.value.trim():true):null)})})}
 
@@ -232,7 +253,7 @@ V.home=()=>{const fs=[...S.facs].sort((a,b)=>b.updated-a.updated);return hdr('LE
 V.fac=()=>{const f=S.fac,u=f.rows.reduce((s,r)=>s+(+r.units||0),0),t=f.rows.reduce((s,r)=>s+tubes(r),0),p=f.rows.reduce((s,r)=>s+(r.photos||[]).length,0);
 return hdr(f.name,'<button class="ib" data-a="home" aria-label="施設一覧へ">‹ 一覧</button>','<button class="ib" data-a="facMenu">編集</button>')+`<main>
  <div class="stats"><div><b class="num">${f.rows.length}</b><span>行</span></div><div><b class="num">${u}</b><span>台</span></div><div><b class="num">${t}</b><span>本</span></div><div><b class="num">${p}</b><span>写真</span></div></div>
- ${f.rows.length?`<ul class="rows">${f.rows.map((r,i)=>{const w=[];if(!r.lamp&&!r.custom)w.push('ランプ未選択');if(!(+r.units))w.push('数量未入力');if(!r.place)w.push('使用場所なし');
+ ${f.rows.length?`<ul class="rows">${f.rows.map((r,i)=>{const w=[];if(!hasL(r))w.push('ランプ未選択');if(!(+r.units))w.push('数量未入力');if(!r.place)w.push('使用場所なし');
  return `<li><button data-a="editRow" data-v="${r.id}"><span class="no num">${i+1}</span><span><span class="t">${esc(title(r))}</span></span><span class="q num">${+r.units||0}<small>台 / ${tubes(r)}本</small></span><span class="d">${esc([r.place||'',r.base,wTxt(r),r.color,notes(r)].filter(Boolean).join('・'))}${(r.photos||[]).length?` ・写真${r.photos.length}`:''}${w.length?` <span class="wa">⚠ ${w.join('・')}</span>`:''}</span></button></li>`}).join('')}</ul>`:'<p class="empty">下の「器具を追加」から入力を始めてください。</p>'}
 </main><div class="bar"><div class="in"><button class="btn k s" data-a="check">確認・出力</button><button class="btn s" data-a="selStart" ${f.rows.length?'':'disabled'}>コピー</button><button class="btn p" data-a="addRow">＋ 追加</button></div></div>`};
 
@@ -257,26 +278,39 @@ return hdr('コピーした行の入力','<button class="ib" data-a="toFac">‹ 
 </main><div class="bar"><div class="in"><button class="btn p" data-a="bulkDone">完了 ›</button></div></div>`};
 
 V.wiz=()=>{const r=row(),i=S.rowIdx=S.fac.rows.indexOf(r),k=STEPS[S.step][0];
-const chip=(s,j)=>{const[kk,l]=s;let v='',miss=false;if(kk==='lamp'){v=r.lamp||r.custom?title(r):'';miss=!v}if(kk==='base')v=r.base;if(kk==='w')v=wTxt(r);if(kk==='qty'){v=+r.units?r.units+'台':'';miss=!v}if(kk==='color')v=r.color;if(kk==='place')v=r.place;if(kk==='note')v=notes(r);if(kk==='photo')v=(r.photos||[]).length?r.photos.length+'枚':'';
+const chip=(s,j)=>{const[kk,l]=s;let v='',miss=false;if(kk==='lamp'){v=hasL(r)?title(r):'';miss=!v}if(kk==='base')v=r.base;if(kk==='w')v=wTxt(r);if(kk==='qty'){v=+r.units?r.units+'台':'';miss=!v}if(kk==='color')v=r.color;if(kk==='place')v=r.place;if(kk==='note')v=notes(r);if(kk==='photo')v=(r.photos||[]).length?r.photos.length+'枚':'';
  return `<button class="${j===S.step?'on':''} ${miss&&j!==S.step?'miss':''}" data-a="go" data-v="${j}">${esc(l)}${v?'：'+esc(v):''}</button>`};
 return hdr(`No.${i+1}`,'<button class="ib" data-a="toFac">‹ 器具一覧</button>',`<button class="ib r" data-a="go" data-v="${SI('done')}">確認</button>`)+`<nav class="steps" id="steps">${STEPS.map(chip).join('')}</nav><main>${W[k](r)}</main>${WB[k]?WB[k](r):''}`};
 
 const nav=(next='次へ',skip)=>`<div class="bar"><div class="in"><button class="btn s" data-a="prev" ${S.step?'':'disabled'}>‹ 戻る</button>${skip?'<button class="btn s" data-a="next">スキップ</button>':''}<button class="btn p" data-a="next">${next} ›</button></div></div>`;
 const W={},WB={};
-W.lamp=r=>{const cat=S.cat||catOf(r)||(r.kind==='非常灯'?'非常灯用ミニハロゲン':'直管蛍光灯');const isOn=(x,d)=>r.zi===x.i&&lampName(r)===d;const zb=x=>DN(x.n).map(d=>`<button class="ch ${isOn(x,d)?'on':''}" data-a="zl" data-v="${x.i}|${esc(d)}">${esc(d)}<small>${[x.wb!=null?x.wb+'W':'',x.b].filter(Boolean).join('・')}</small></button>`).join('');
+W.lamp=r=>{const cat=S.cat!==undefined&&S.cat!==null?S.cat:(uiOf(r)||(r.kind==='非常灯'?'ミニハロゲン':''));const u=UI.find(x=>x.k===cat);
+ const isOn=(x,d)=>r.zi===x.i&&lampName(r)===d&&!r.multi?.length;const sm=x=>[x.wb!=null?x.wb+'W':'',x.b].filter(Boolean).join('・');
+ const zb=x=>DN(x.n).map(d=>`<button class="ch ${isOn(x,d)?'on':''}" data-a="zl" data-v="${x.i}|${esc(d)}">${esc(d)}<small>${sm(x)}</small></button>`).join('');
+ let body='';
+ if(u&&u.fam){const ps=famPfx(cat);body=`<p class="grp">${esc(cat)}の種類</p><div class="grid g2">${ps.map(p=>`<button class="ch ${r.fam===p?'on':''}" data-a="fam" data-v="${esc(p)}">${esc(p)}<small>次へ：口金・W数を入力</small></button>`).join('')}</div>`}
+ else if(u){const its=ZL.filter(x=>u.z.includes(x.c)&&!x.n.includes('+')).flatMap(x=>DN(x.n).map(d=>({x,d})));const gs=[...new Set(its.map(o=>gk(o.d)))];
+  const row1=o=>u.multi?`<button class="${(r.multi||[]).includes(o.x.i)?'on':''}" data-a="mz" data-v="${o.x.i}"><span>${(r.multi||[]).includes(o.x.i)?'☑':'☐'} ${esc(o.d)}</span><small>${sm(o.x)}</small></button>`:`<button class="${isOn(o.x,o.d)?'on':''}" data-a="zl" data-v="${o.x.i}|${esc(o.d)}"><span>${esc(o.d)}</span><small>${sm(o.x)}</small></button>`;
+  const cur=gs.find(g=>its.some(o=>gk(o.d)===g&&(isOn(o.x,o.d)||(r.multi||[]).includes(o.x.i))));const open=S.open!==undefined&&S.open!==null?S.open:(cur||(gs.length===1?gs[0]:''));
+  body=(u.multi?`<p class="note">複数本の器具は、使っているランプをすべてチェック（例：FCL40形＋32形）</p>`:'')+(gs.length===1?`<div class="zlist">${its.map(row1).join('')}</div>`:gs.map(g=>{const m=its.filter(o=>gk(o.d)===g),on=open===g;return `<button class="acc ${on?'open':''} ${g===cur?'has':''}" data-a="grp" data-v="${esc(g)}"><span>${esc(g)}<small>${m.length}種類</small></span><i>⌄</i></button>${on?`<div class="zlist in">${m.map(row1).join('')}</div>`:''}`}).join(''));
+  if(u.multi&&(r.multi||[]).length)body+=`<div class="cur" style="margin-top:12px">選択中：<b>${esc(lampName(r))}</b>${r.w!==''?`<span>${r.w}W</span>`:''}</div><button class="btn p" style="width:100%;margin-top:8px" data-a="next">これで決定して次へ ›</button>`}
+ const tiles=UIC.filter(g=>g[0]!=='非常灯・誘導灯用'||r.kind).map(g=>`<p class="grp">${g[0]}</p><div class="tiles">${g[1].map(x=>`<button class="${x.k===cat?'on':''}" data-a="cat" data-v="${esc(x.k)}">${esc(x.k)}</button>`).join('')}</div>`).join('');
  return `<p class="q1">種別</p><div class="grid">${['一般照明','非常灯','誘導灯'].map(k=>`<button class="ch ${(r.kind||'一般照明')===k?'on':''}" data-a="kind" data-v="${k}">${k}</button>`).join('')}</div>
+ ${hasL(r)?`<div class="cur sel">選択中：<b>${esc(title(r))}</b></div>`:''}
  ${r.kind?`<p class="grp">${r.kind}でよく使うランプ</p><div class="grid g2">${QUICK[r.kind].map(n=>zb(zfind(n))).join('')}</div>`:''}
- <p class="q1" style="margin-top:18px">現在のランプ<span class="note" style="font-size:13px;font-weight:400"> Excelはゼロナビ表記にも変換可</span></p>
- <div class="cats" id="cats">${CATS.map(c=>`<button class="${c===cat?'on':''}" data-a="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
- <div class="zlist" id="catList">${ZL.filter(x=>x.c===cat).map(x=>DN(x.n).map(d=>`<button class="${isOn(x,d)?'on':''}" data-a="zl" data-v="${x.i}|${esc(d)}"><span>${esc(d)}</span><small>${[x.wb!=null?x.wb+'W':'',x.b].filter(Boolean).join('・')}</small></button>`).join('')).join('')}</div>
- <p class="grp">一覧にないランプ</p><div class="newf"><input class="f" id="customLamp" placeholder="ランプ名を入力" value="${esc(r.custom)}"><button class="btn k" data-a="custom">決定</button></div>
- <p class="note">※一覧にないランプは、ZEROに取り込むとエラーになる場合があります</p>
- ${isTube(r)?`<p class="q1" id="lightsQ" style="margin-top:20px">灯数</p><div class="grid g4">${[1,2,3,4].map(n=>`<button class="ch ${r.lights===n?'on':''}" data-a="lights" data-v="${n}">${n}灯</button>`).join('')}</div>`:''}`};
+ <p class="q1" style="margin-top:18px">現在のランプ</p>
+ <div id="cats">${tiles}</div>
+ <div id="catList">${body}</div>
+ ${isTube(r)?`<p class="q1" id="lightsQ" style="margin-top:20px">灯数</p><div class="grid g4">${[1,2,3,4].map(n=>`<button class="ch ${r.lights===n?'on':''}" data-a="lights" data-v="${n}">${n}灯</button>`).join('')}</div>`:''}
+ <button class="acc" style="margin-top:18px" data-a="grp" data-v="__custom"><span>一覧にない場合は手入力</span><i>⌄</i></button>
+ ${S.open==='__custom'||(r.custom&&!r.fam&&!r.multi?.length)?`<div class="newf" style="margin-top:8px"><input class="f" id="customLamp" placeholder="ランプ名を入力" value="${esc(r.fam?'':r.custom)}"><button class="btn k" data-a="custom">決定</button></div><p class="note">※ゼロナビに取り込むとエラーになる場合があります</p>`:''}`};
 WB.lamp=()=>nav();
-W.base=r=>`<p class="q1">口金</p>${r.base?`<div class="cur">現在：<b>${esc(r.base)}</b></div>`:''}<div class="grid g4">${BASES.map(b=>`<button class="ch ${r.base===b?'on':''}" data-a="base" data-v="${b}">${b}</button>`).join('')}</div>
+W.base=r=>`<p class="q1">口金</p>${r.fam&&famBs(r.fam).length?`<p class="grp">${esc(r.fam)}でよく使う口金</p><div class="grid g4">${famBs(r.fam).map(b=>`<button class="ch ${r.base===b?'on':''}" data-a="base" data-v="${b}">${b}</button>`).join('')}</div><p class="grp">すべての口金</p>`:''}${r.base?`<div class="cur">現在：<b>${esc(r.base)}</b></div>`:''}<div class="grid g4">${BASES.map(b=>`<button class="ch ${r.base===b?'on':''}" data-a="base" data-v="${b}">${b}</button>`).join('')}</div>
  <p class="grp">その他</p><input class="f" id="baseIn" data-f="base" placeholder="口金を入力" value="${BASES.includes(r.base)?'':esc(r.base)}">`;
 WB.base=()=>nav('次へ',1);
-W.w=r=>{const z=ZL[r.zi];return `<p class="q1">W数（1本あたりの消費電力）</p>
+W.w=r=>{if(r.fam){const ws=famWs(r.fam);return `<p class="q1">W数</p><p class="note">Excelでは「${esc(r.fam)}${r.w!==''&&r.w!=null?+r.w:'〇〇'}形」と出力します</p>
+ <input class="f num" id="wIn" data-f="w" type="number" inputmode="decimal" placeholder="W数を入力" value="${esc(r.w)}" style="font-size:28px;text-align:center">
+ <p class="grp">${esc(r.fam)}のW数</p><div class="grid g4">${ws.map(w=>`<button class="ch ${+r.w===w?'on':''}" data-a="w" data-v="${w}">${w}W</button>`).join('')}</div>`}const z=ZL[r.zi];return `<p class="q1">W数（1本あたりの消費電力）</p>
  ${z&&z.wb!=null?`<div class="cur">ZEROの値：<b>${z.wb}W</b>${+r.w!==z.wb?`<button data-a="w" data-v="${z.wb}">この値にする</button>`:''}</div>`:''}
  <input class="f num" id="wIn" data-f="w" type="number" inputmode="decimal" placeholder="W数を入力" value="${esc(r.w)}" style="font-size:28px;text-align:center">
  <p class="grp">よく使う値</p><div class="grid g4">${WS.map(w=>`<button class="ch ${+r.w===w?'on':''}" data-a="w" data-v="${w}">${w}W</button>`).join('')}</div>`};
@@ -308,10 +342,10 @@ W.done=r=>{const it=[['lamp','ランプ',title(r)],['base','口金',r.base],['w'
  return `<p class="q1">No.${S.rowIdx+1} の内容</p><p class="note">タップすると修正できます</p><ul class="sum">${it.map(([k,l,v])=>`<li><button data-a="go" data-v="${SI(k)}"><span class="k">${l}</span><span class="v ${!v&&(k==='qty'||k==='lamp')?'wa':''}">${esc(v||(k==='qty'||k==='lamp'?'未入力':'—'))}</span><span class="e">修正</span></button></li>`).join('')}</ul>
  <div class="grid g2" style="margin-top:16px"><button class="btn" data-a="dup">この行を複製</button><button class="btn" data-a="toFac">器具一覧へ</button></div>
  <button class="del" data-a="delRow">この行を削除</button>`};
-WB.done=r=>`<div class="bar"><div class="in"><button class="btn p" data-a="addRow" ${(+r.units)&&(r.lamp||r.custom)?'':'disabled'}>保存して次の器具へ ›</button></div></div>`;
+WB.done=r=>`<div class="bar"><div class="in"><button class="btn p" data-a="addRow" ${(+r.units)&&hasL(r)?'':'disabled'}>保存して次の器具へ ›</button></div></div>`;
 
 V.check=()=>{const f=S.fac;f.hours=f.hours||{};const ps=[...new Set(f.rows.map(r=>r.place||'（未設定）'))];
-const miss=[];f.rows.forEach((r,i)=>{if(!r.lamp&&!r.custom)miss.push([r.id,`No.${i+1}：ランプ未選択`]);if(!(+r.units))miss.push([r.id,`No.${i+1}：数量が未入力`]);if(!r.place)miss.push([r.id,`No.${i+1}：使用場所が未入力`])});
+const miss=[];f.rows.forEach((r,i)=>{if(!hasL(r))miss.push([r.id,`No.${i+1}：ランプ未選択`]);if(!(+r.units))miss.push([r.id,`No.${i+1}：数量が未入力`]);if(!r.place)miss.push([r.id,`No.${i+1}：使用場所が未入力`])});
 return hdr('最終確認・出力','<button class="ib" data-a="toFac">‹ 器具一覧</button>')+`<main>
  <h2>点灯時間（使用場所ごと）</h2><p class="note">1日の点灯時間と月の稼働日数を入れると、月間の実点灯時間を計算します。</p>
  ${ps.length?`<table class="ht"><thead><tr><th>使用場所</th><th style="width:72px">時間/日</th><th style="width:72px">日/月</th><th style="width:76px;text-align:right">月間</th></tr></thead><tbody>${ps.map((p,j)=>{const h=f.hours[p]||{};return `<tr><td>${esc(p)}<br><span class="note" style="margin:0">${f.rows.filter(r=>(r.place||'（未設定）')===p).reduce((s,r)=>s+(+r.units||0),0)}台</span></td><td><input id="h${j}" data-h="${esc(p)}" data-k="h" type="number" inputmode="decimal" value="${esc(h.h??'')}"></td><td><input id="d${j}" data-h="${esc(p)}" data-k="d" type="number" inputmode="numeric" value="${esc(h.d??26)}"></td><td class="mo num" id="m${j}">${mon(p)}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">器具がまだありません</p>'}
@@ -344,9 +378,9 @@ const A={
  home(){S.view='home';S.fac=null;render()},
  async facMenu(){const n=await ask('施設名を変更',{input:1,val:S.fac.name,ok:'変更'});if(n){S.fac.name=n;await save();render()}else if(n===''){}
  },
- async addRow(){const prev=S.fac.rows[S.fac.rows.length-1];S.cat=null;const r={id:uid(),kind:'',lamp:null,zi:null,custom:'',lights:1,base:'',w:'',units:'',color:'',place:prev?.place||'',notes:[],noteText:'',photos:[]};S.fac.rows.push(r);await save();S.rowId=r.id;S.view='wiz';S.step=0;render()},
- editRow(id){S.cat=null;S.rowId=id;S.view='wiz';S.step=SI('done');render()},
- toFac(){const r=row();if(r&&!r.lamp&&!r.custom&&!(+r.units)&&!(r.photos||[]).length){S.fac.rows=S.fac.rows.filter(x=>x!==r);save()}S.view='fac';render()},
+ async addRow(){const prev=S.fac.rows[S.fac.rows.length-1];S.cat=null;S.open=null;const r={id:uid(),kind:'',lamp:null,zi:null,custom:'',lights:1,base:'',w:'',units:'',color:'',place:prev?.place||'',notes:[],noteText:'',photos:[]};S.fac.rows.push(r);await save();S.rowId=r.id;S.view='wiz';S.step=0;render()},
+ editRow(id){S.cat=null;S.open=null;S.rowId=id;S.view='wiz';S.step=SI('done');render()},
+ toFac(){const r=row();if(r&&!hasL(r)&&!(+r.units)&&!(r.photos||[]).length){S.fac.rows=S.fac.rows.filter(x=>x!==r);save()}S.view='fac';render()},
  check(){S.view='check';render()},
  nm(v){try{localStorage.setItem('led-nm',v)}catch(e){}render()},
  skin(v){try{localStorage.setItem('led-skin',v)}catch(e){}document.documentElement.dataset.skin=v==='classic'?'classic':'';render()},
@@ -362,13 +396,19 @@ const A={
  bulkDone(){const miss=S.bulk.map(id=>S.fac.rows.find(r=>r.id===id)).filter(r=>r&&(!r.place||!(+r.units))).length;S.view='fac';render();if(miss)toast(`場所か数量が未入力の行が${miss}行あります`)},
  go(v){go(+v)},
  prev(){if(S.step>0)go(S.step-1)},
- next(){const k=STEPS[S.step][0],r=row();if(k==='lamp'){if(!r.lamp&&!r.custom){toast('ランプを選んでください');return}return nextFromLamp(r)}if(k==='base'&&r.w)return go('qty');if(k==='qty'&&!(+r.units)){toast('台数を入力してください');$('#unitsIn').focus();return}go(S.step+1)},
- async kind(v){const r=row();r.kind=v==='一般照明'?'':v;S.cat=r.kind==='非常灯'?'非常灯用ミニハロゲン':null;await save();render()},
- async cat(v){S.cat=v;render();$('#cats')?.scrollIntoView({block:'start'});window.scrollBy(0,-70)},
- async zl(v){const r=row();const[zi,dd]=String(v).split('|');const z=ZL[+zi];r.disp=dd||DN(z.n)[0];r.lamp=z.n;r.zi=z.i;r.custom='';r.base=z.b||'';r.w=z.wb??'';if(!TUBE_CATS.includes(z.c))r.lights=1;S.cat=z.c;await save();if(TUBE_CATS.includes(z.c)){render();$('#lightsQ')?.scrollIntoView({block:'center'})}else nextFromLamp(r)},
+ next(){const k=STEPS[S.step][0],r=row();if(k==='lamp'){if(!hasL(r)){toast('ランプを選んでください');return}return nextFromLamp(r)}if(k==='base'&&r.w)return go('qty');if(k==='qty'&&!(+r.units)){toast('台数を入力してください');$('#unitsIn').focus();return}go(S.step+1)},
+ async kind(v){const r=row();r.kind=v==='一般照明'?'':v;S.cat=r.kind==='非常灯'?'ミニハロゲン':null;S.open=null;await save();render()},
+ async cat(v){const u=UI.find(x=>x.k===v);S.open=null;if(u?.fam&&famPfx(v).length===1)return A.fam(famPfx(v)[0],v);S.cat=S.cat===v&&!u?.fam?'':v;render();$('#catList')?.scrollIntoView({block:'start'});window.scrollBy(0,-90)},
+ grp(v){S.open=S.open===v?'':v;render();if(S.open&&v!=='__custom'){const e=[...document.querySelectorAll('.acc')].find(b=>b.dataset.v===v);e?.scrollIntoView({block:'start'});window.scrollBy(0,-80)}},
+ async fam(p,k){const r=row();const u=UI.find(x=>x.k===(k||S.cat));r.fam=p;r.fcat=u?.k||k||S.cat;r.multi=[];r.lamp=null;r.zi=null;r.custom='';r.disp='';r.lights=1;r.base=famBs(p).length===1?famBs(p)[0]:'';r.w='';S.cat=r.fcat;await save();go(r.base?'w':'base')},
+ async mz(v){const r=row();const z=ZL[+v];let m=(r.multi||[]).filter(i=>gk(ZL[i].n)===gk(z.n));m=m.includes(z.i)?m.filter(i=>i!==z.i):[...m,z.i];r.multi=m;r.fam='';r.disp='';r.lights=1;
+  if(!m.length){r.lamp=null;r.zi=null;r.custom='';r.w='';r.base=''}else{const xs=m.map(i=>ZL[i]).sort((a,b)=>+b.n.match(/(\d+)形/)[1]-+a.n.match(/(\d+)形/)[1]);const n=xs[0].n+xs.slice(1).map(x=>'+'+x.n.match(/(\d+形)/)[1]).join('');const zz=zfind(n);
+   if(zz){r.lamp=n;r.zi=zz.i;r.custom='';r.w=zz.wb??''}else{r.lamp=null;r.zi=null;r.custom=n;r.w=xs.reduce((a,x)=>a+(x.wb||0),0)}r.base=xs[0].b||''}
+  await save();render()},
+ async zl(v){const r=row();const[zi,dd]=String(v).split('|');const z=ZL[+zi];r.fam='';r.multi=[];r.disp=dd||DN(z.n)[0];r.lamp=z.n;r.zi=z.i;r.custom='';r.base=z.b||'';r.w=z.wb??'';if(!TUBE_CATS.includes(z.c))r.lights=1;S.cat=uiByZ(z.c)?.k||S.cat;await save();if(TUBE_CATS.includes(z.c)){render();$('#lightsQ')?.scrollIntoView({block:'center'})}else nextFromLamp(r)},
  async lights(v){const r=row();r.lights=+v;await save();nextFromLamp(r)},
  async lights2(v){const r=row();r.lights=+v;await save();render()},
- async custom(){const v=$('#customLamp').value.trim();if(!v){toast('ランプ名を入力してください');return}const r=row();r.lamp=null;r.zi=null;r.custom=v;r.base='';r.w='';await save();nextFromLamp(r)},
+ async custom(){const v=$('#customLamp').value.trim();if(!v){toast('ランプ名を入力してください');return}const r=row();r.fam='';r.multi=[];r.lamp=null;r.zi=null;r.custom=v;r.base='';r.w='';await save();nextFromLamp(r)},
  async base(v){const r=row();r.base=v;await save();r.w?go('qty'):go('w')},
  async w(v){const r=row();r.w=+v;await save();go('qty')},
  async qty(v){const r=row();r.units=Math.max(0,(+r.units||0)+(+v));await save();$('#unitsIn').value=r.units;$('#calc').innerHTML=calcTxt(r)},
