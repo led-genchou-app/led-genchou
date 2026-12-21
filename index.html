@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--sub:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#dcdcdc,#2c2c2c);--card:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--warn:light-dark(#b3001f,#ff6b81);--ok:light-dark(#0a7d3e,#4cd486)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--sub:#6b6b6b;--line:#dcdcdc;--card:#f4f4f4;--red:#e4002b;--warn:#b3001f;--ok:#0a7d3e}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--ink:#f2f2f2;--sub:#a3a3a3;--line:#2c2c2c;--card:#1a1a1a;--warn:#ff6b81;--ok:#4cd486}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
 .num{font-family:Archivo,"Noto Sans JP",sans-serif;font-stretch:112%;font-weight:800}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -28,7 +28,7 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
-#app{max-width:640px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#app{max-width:640px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--ink);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
 header.top h1{font-size:20px;line-height:1.2;margin:0;flex:1;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib{border:0;background:none;padding:8px 4px;min-height:44px;font-weight:700;color:var(--ink)}
@@ -233,7 +233,7 @@ V.home=()=>{const fs=[...S.facs].sort((a,b)=>b.updated-a.updated);return hdr('LE
 V.fac=()=>{const f=S.fac,u=f.rows.reduce((s,r)=>s+(+r.units||0),0),t=f.rows.reduce((s,r)=>s+tubes(r),0),p=f.rows.reduce((s,r)=>s+(r.photos||[]).length,0);
 return hdr(f.name,'<button class="ib" data-a="home" aria-label="施設一覧へ">‹ 一覧</button>','<button class="ib" data-a="facMenu">編集</button>')+`<main>
  <div class="stats"><div><b class="num">${f.rows.length}</b><span>行</span></div><div><b class="num">${u}</b><span>台</span></div><div><b class="num">${t}</b><span>本</span></div><div><b class="num">${p}</b><span>写真</span></div></div>
- ${f.rows.length?`<ul class="rows">${f.rows.map((r,i)=>{const w=[];if(!r.lamp&&!r.custom)w.push('ランプ未選択');if(!(+r.units))w.push('数量未入力');if(!r.place)w.push('使用場所なし');
+ ${f.rows.length?`<ul class="rows">${f.rows.map((r,i)=>{const w=[];if(!r.lamp&&!r.custom||LAMP[r.lamp]?.subs&&!r.sub)w.push('ランプ未選択');if(!(+r.units))w.push('数量未入力');if(!r.place)w.push('使用場所なし');
  return `<li><button data-a="editRow" data-v="${r.id}"><span class="no num">${i+1}</span><span><span class="t">${esc(title(r))}</span></span><span class="q num">${+r.units||0}<small>台 / ${tubes(r)}本</small></span><span class="d">${esc([r.place||'',r.base,wTxt(r),r.color,notes(r)].filter(Boolean).join('・'))}${(r.photos||[]).length?` ・写真${r.photos.length}`:''}${w.length?` <span class="wa">⚠ ${w.join('・')}</span>`:''}</span></button></li>`}).join('')}</ul>`:'<p class="empty">下の「器具を追加」から入力を始めてください。</p>'}
 </main><div class="bar"><div class="in"><button class="btn k s" data-a="check">確認・出力</button><button class="btn s" data-a="selStart" ${f.rows.length?'':'disabled'}>コピー</button><button class="btn p" data-a="addRow">＋ 追加</button></div></div>`};
 
@@ -304,13 +304,13 @@ W.photo=r=>`<p class="q1">写真</p><label class="pick">＋ 撮影・写真を�
  <div class="thumbs">${(r.photos||[]).map(id=>`<div><img data-ph="${id}" data-a="view" data-v="${id}" alt="写真"><button data-a="delPh" data-v="${id}" aria-label="写真を削除">×</button></div>`).join('')}</div>`;
 WB.photo=()=>nav('次へ',1);
 W.done=r=>{const it=[['lamp','ランプ',title(r)],['base','口金',r.base],['w','W数',wTxt(r)],['qty','数量',+r.units?`${r.units}台（${tubes(r)}本）`:''],['color','色味',r.color],['place','使用場所',r.place],['note','留意点',notes(r)],['photo','写真',(r.photos||[]).length?r.photos.length+'枚':'']];
- return `<p class="q1">No.${S.rowIdx+1} の内容</p><p class="note">タップすると修正できます</p><ul class="sum">${it.map(([k,l,v])=>`<li><button data-a="go" data-v="${SI(k)}"><span class="k">${l}</span><span class="v ${!v&&(k==='qty'||k==='lamp')?'wa':''}">${esc(v||(k==='qty'||k==='lamp'?'未入力':'—'))}</span><span class="e">修正</span></button></li>`).join('')}</ul>
+ return `<p class="q1">No.${S.rowIdx+1} の内容</p><p class="note">タップすると修正できます</p><ul class="sum">${it.map(([k,l,v])=>`<li><button data-a="go" data-v="${SI(k)}"><span class="k">${l}</span><span class="v ${(!v||k==='lamp'&&LAMP[r.lamp]?.subs&&!r.sub)&&(k==='qty'||k==='lamp')?'wa':''}">${esc(v||(k==='qty'||k==='lamp'?'未入力':'—'))}</span><span class="e">修正</span></button></li>`).join('')}</ul>
  <div class="grid g2" style="margin-top:16px"><button class="btn" data-a="dup">この行を複製</button><button class="btn" data-a="toFac">器具一覧へ</button></div>
  <button class="del" data-a="delRow">この行を削除</button>`};
-WB.done=r=>`<div class="bar"><div class="in"><button class="btn p" data-a="addRow" ${(+r.units)&&(r.lamp||r.custom)?'':'disabled'}>保存して次の器具へ ›</button></div></div>`;
+WB.done=r=>`<div class="bar"><div class="in"><button class="btn p" data-a="addRow" ${(+r.units)&&(r.lamp||r.custom)&&!(LAMP[r.lamp]?.subs&&!r.sub)?'':'disabled'}>保存して次の器具へ ›</button></div></div>`;
 
 V.check=()=>{const f=S.fac;f.hours=f.hours||{};const ps=[...new Set(f.rows.map(r=>r.place||'（未設定）'))];
-const miss=[];f.rows.forEach((r,i)=>{if(!r.lamp&&!r.custom)miss.push([r.id,`No.${i+1}：ランプ未選択`]);if(!(+r.units))miss.push([r.id,`No.${i+1}：数量が未入力`]);if(!r.place)miss.push([r.id,`No.${i+1}：使用場所が未入力`])});
+const miss=[];f.rows.forEach((r,i)=>{if(!r.lamp&&!r.custom||LAMP[r.lamp]?.subs&&!r.sub)miss.push([r.id,`No.${i+1}：ランプ未選択`]);if(!(+r.units))miss.push([r.id,`No.${i+1}：数量が未入力`]);if(!r.place)miss.push([r.id,`No.${i+1}：使用場所が未入力`])});
 return hdr('最終確認・出力','<button class="ib" data-a="toFac">‹ 器具一覧</button>')+`<main>
  <h2>点灯時間（使用場所ごと）</h2><p class="note">1日の点灯時間と月の稼働日数を入れると、月間の実点灯時間を計算します。</p>
  ${ps.length?`<table class="ht"><thead><tr><th>使用場所</th><th style="width:72px">時間/日</th><th style="width:72px">日/月</th><th style="width:76px;text-align:right">月間</th></tr></thead><tbody>${ps.map((p,j)=>{const h=f.hours[p]||{};return `<tr><td>${esc(p)}<br><span class="note" style="margin:0">${f.rows.filter(r=>(r.place||'（未設定）')===p).reduce((s,r)=>s+(+r.units||0),0)}台</span></td><td><input id="h${j}" data-h="${esc(p)}" data-k="h" type="number" inputmode="decimal" value="${esc(h.h??'')}"></td><td><input id="d${j}" data-h="${esc(p)}" data-k="d" type="number" inputmode="numeric" value="${esc(h.d??26)}"></td><td class="mo num" id="m${j}">${mon(p)}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">器具がまだありません</p>'}
