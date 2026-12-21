@@ -43,6 +43,8 @@ main{padding:16px;flex:1}
 html[data-skin=classic]{--bg:#fff;--page:#fff;--ink:#111;--sub:#6b6b6b;--line:#dcdcdc;--card:#f4f4f4;--red:#e4002b;--deep:#111;--soft:#fff;--sky:#111;--warn:#b3001f}
 @media (prefers-color-scheme:dark){html[data-skin=classic]{--bg:#0e0e0e;--page:#0e0e0e;--ink:#f2f2f2;--sub:#a3a3a3;--line:#2c2c2c;--card:#1a1a1a;--red:#ff3355;--deep:#f2f2f2;--soft:#0e0e0e;--sky:#f2f2f2;--warn:#ff6b81}}
 html[data-skin=classic] header.top{border-bottom:3px solid var(--ink);box-shadow:none}html[data-skin=classic] .stats,html[data-skin=classic] .sum{border-top-color:var(--ink)}html[data-skin=classic] .btn.k{color:var(--bg)}
+.cam{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:84px;border-radius:14px;background:var(--red);color:#fff;font-size:22px;font-weight:800;margin:8px 0 10px;cursor:pointer}.cam input,.lib input{display:none}
+.lib{display:block;text-align:center;padding:12px;color:var(--red);font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{min-height:54px;border:2px solid var(--line);background:var(--bg);border-radius:12px;font-size:16px;font-weight:700;color:var(--ink);padding:4px}.tiles button.on{background:var(--red);border-color:var(--red);color:#fff}
 .acc{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;padding:8px 12px;margin-top:8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:19px;font-weight:800;text-align:left}.acc small{font-size:12px;font-weight:400;color:var(--sub);margin-left:10px}.acc i{font-style:normal;font-size:24px;line-height:1;transition:transform .15s;color:var(--sub)}.acc.open{border-color:var(--red);border-bottom-left-radius:0;border-bottom-right-radius:0}.acc.open i{transform:rotate(180deg);color:var(--red)}.acc.has span:after{content:'●';color:var(--red);font-size:12px;margin-left:8px;vertical-align:middle}
 .zlist.in{border:2px solid var(--red);border-top:0;border-radius:0 0 12px 12px;padding:0 8px}.zlist.in button:last-child{border-bottom:0}
@@ -194,10 +196,10 @@ const BASES=['G13','R17d','GZ10q','RX7s','G5','GX10q','GX24q','GY10q','G10q','JE
 const WS=[9,13,18,20,25,27,32,35,40,47,60,100];
 const COLORS=['昼白','昼光','電球','濃電球','ナトリウム'];
 const NOTE_TUBE=['逆フジW120','逆フジW150','逆フジW230','トラフ','埋込W150','埋込W190','埋込W220','埋込W300','笠付き','片笠'];
-const COMMON=['直付け','埋込','吊下げ','防水','ブラケット','シーリング','防雨','防湿'];
+const COMMON=['直付け','埋込','吊下げ','防水','ブラケット','シーリング','防雨','防湿','和風'];
 const PHI=['100Φ','125Φ','150Φ','175Φ','200Φ'];
 const SQ=['□125','□150','□175','□200','□250','□275','□300','□350','□400','□450','□500','□530','□550','□600','□650','□680','□720'];
-function noteSets(r){const c=catOf(r)||'';const s=[];if(r.kind)s.push(['電源',['電源別','電源内蔵','発電機回路']]);if(c==='FHT'||c==='FDL')s.push(['サイズ',PHI]);else if(c==='FPL'||c==='FML')s.push(['サイズ',SQ]);else if(c==='直管蛍光灯'&&r.kind!=='誘導灯')s.push(['器具',NOTE_TUBE]);s.push(['取付・種類',COMMON],['その他',['器具交換']]);return s}
+function noteSets(r){const c=catOf(r)||'';const s=[];if(r.kind)s.push(['電源',['電源別','電源内蔵','発電機回路']]);if(r.kind==='誘導灯')s.push(['取付',['カベ直付','天井直付']]);if(c==='FHT'||c==='FDL')s.push(['サイズ',PHI]);else if(c==='FPL'||c==='FML')s.push(['サイズ',SQ]);else if(c==='直管蛍光灯'&&r.kind!=='誘導灯')s.push(['器具',NOTE_TUBE]);if(r.kind==='非常灯'&&['ミニハロゲン','ハロゲン','シリカ','クリプトン'].includes(uiOf(r)))s.push(['サイズ（Φ）',PHI],['サイズ（□）',SQ]);s.push(['取付・種類',COMMON],['その他',['器具交換']]);return s}
 const wTxt=r=>r.w!==''&&r.w!=null?r.w+'W':'';
 const STEPS=[['lamp','①ランプ'],['base','②口金'],['w','③W数'],['qty','④数量'],['color','⑤色味'],['place','⑥使用場所'],['note','⑦留意点'],['photo','⑧写真'],['done','確認']];
 const SI=k=>STEPS.findIndex(s=>s[0]===k);
@@ -292,7 +294,7 @@ W.lamp=r=>{const cat=S.cat!==undefined&&S.cat!==null?S.cat:(uiOf(r)||(r.kind==='
  else if(u){const its=ZL.filter(x=>u.z.includes(x.c)&&!x.n.includes('+')).flatMap(x=>DN(x.n).map(d=>({x,d})));const gs=[...new Set(its.map(o=>gk(o.d)))];
   const row1=o=>u.multi?`<button class="${(r.multi||[]).includes(o.x.i)?'on':''}" data-a="mz" data-v="${o.x.i}"><span>${(r.multi||[]).includes(o.x.i)?'☑':'☐'} ${esc(o.d)}</span><small>${sm(o.x)}</small></button>`:`<button class="${isOn(o.x,o.d)?'on':''}" data-a="zl" data-v="${o.x.i}|${esc(o.d)}"><span>${esc(o.d)}</span><small>${sm(o.x)}</small></button>`;
   const cur=gs.find(g=>its.some(o=>gk(o.d)===g&&(isOn(o.x,o.d)||(r.multi||[]).includes(o.x.i))));const open=S.open!==undefined&&S.open!==null?S.open:(cur||(gs.length===1?gs[0]:''));
-  body=(u.multi?`<p class="note">複数本の器具は、使っているランプをすべてチェック（例：FCL40形＋32形）</p>`:'')+(gs.length===1?`<div class="zlist">${its.map(row1).join('')}</div>`:gs.map(g=>{const m=its.filter(o=>gk(o.d)===g),on=open===g;return `<button class="acc ${on?'open':''} ${g===cur?'has':''}" data-a="grp" data-v="${esc(g)}"><span>${esc(g)}<small>${m.length}種類</small></span><i>⌄</i></button>${on?`<div class="zlist in">${m.map(row1).join('')}</div>`:''}`}).join(''));
+  const ALW=cat==='直管'?['FL','FLR','Hf']:[];body=(u.multi?`<p class="note">複数本の器具は、使っているランプをすべてチェック（例：FCL40形＋32形）</p>`:'')+(gs.length===1?`<div class="zlist">${its.map(row1).join('')}</div>`:gs.map(g=>{const m=its.filter(o=>gk(o.d)===g);if(ALW.includes(g))return `<p class="grp">${esc(g)}</p><div class="zlist">${m.map(row1).join('')}</div>`;const on=open===g;return `<button class="acc ${on?'open':''} ${g===cur?'has':''}" data-a="grp" data-v="${esc(g)}"><span>${esc(g)}<small>${m.length}種類</small></span><i>⌄</i></button>${on?`<div class="zlist in">${m.map(row1).join('')}</div>`:''}`}).join(''));
   if(u.multi&&(r.multi||[]).length)body+=`<div class="cur" style="margin-top:12px">選択中：<b>${esc(lampName(r))}</b>${r.w!==''?`<span>${r.w}W</span>`:''}</div><button class="btn p" style="width:100%;margin-top:8px" data-a="next">これで決定して次へ ›</button>`}
  const tiles=UIC.filter(g=>g[0]!=='非常灯・誘導灯用'||r.kind).map(g=>`<p class="grp">${g[0]}</p><div class="tiles">${g[1].map(x=>`<button class="${x.k===cat?'on':''}" data-a="cat" data-v="${esc(x.k)}">${esc(x.k)}</button>`).join('')}</div>`).join('');
  return `<p class="q1">種別</p><div class="grid">${['一般照明','非常灯','誘導灯'].map(k=>`<button class="ch ${(r.kind||'一般照明')===k?'on':''}" data-a="kind" data-v="${k}">${k}</button>`).join('')}</div>
@@ -335,7 +337,8 @@ W.note=r=>`<p class="q1">留意点<span class="note" style="font-size:13px;font-
  <p class="grp">自由入力</p><textarea class="f" id="noteIn" data-f="noteText" rows="2" placeholder="例：天高2.5m、高所">${esc(r.noteText)}</textarea><p class="note">天井高は「天高2.5m」のように m を付けて書くと、選定相談シートの天高欄に入ります。</p>
  ${r.kind?`<p class="grp">型番（分かれば）</p><input class="f" id="modelIn" data-f="model" placeholder="例：KSH2751M" value="${esc(r.model)}" autocapitalize="characters"><p class="note">iPhoneの写真アプリで、写真の文字を長押しするとコピーできます。分からなければ空欄で大丈夫です。</p>`:''}`;
 WB.note=()=>nav('次へ',1);
-W.photo=r=>`<p class="q1">写真</p><label class="pick">＋ 撮影・写真を選ぶ<input type="file" id="phIn" accept="image/*" multiple></label>
+W.photo=r=>`<p class="q1">写真${(r.photos||[]).length?`<span class="note" style="font-size:14px;font-weight:400">（${r.photos.length}枚）</span>`:''}</p><label class="cam">📷 写真を撮る<input type="file" id="phCam" accept="image/*" capture="environment"></label>
+ <label class="lib">ライブラリから写真を選択<input type="file" id="phIn" accept="image/*" multiple></label>
  <div class="thumbs">${(r.photos||[]).map(id=>`<div><img data-ph="${id}" data-a="view" data-v="${id}" alt="写真"><button data-a="delPh" data-v="${id}" aria-label="写真を削除">×</button></div>`).join('')}</div>`;
 WB.photo=()=>nav('次へ',1);
 W.done=r=>{const it=[['lamp','ランプ',title(r)],['base','口金',r.base],['w','W数',wTxt(r)],['qty','数量',+r.units?`${r.units}台（${tubes(r)}本）`:''],['color','色味',r.color],['place','使用場所',r.place],['note','留意点',notes(r)],['photo','写真',(r.photos||[]).length?r.photos.length+'枚':'']];
@@ -491,7 +494,7 @@ document.addEventListener('input',async e=>{const t=e.target;
  if(t.id==='bulkPlace')setBulkPlace(t.value);
  if(t.dataset.bp){const r=S.fac.rows.find(x=>x.id===t.dataset.bp);r.place=t.value;save()}
  if(t.dataset.bq){const r=S.fac.rows.find(x=>x.id===t.dataset.bq);r.units=t.value===''?'':Math.max(0,parseInt(t.value)||0);bc(r);save()}});
-document.addEventListener('change',e=>{if(e.target.id==='phIn'&&e.target.files.length)addPhotos([...e.target.files])});
+document.addEventListener('change',e=>{if((e.target.id==='phIn'||e.target.id==='phCam')&&e.target.files.length)addPhotos([...e.target.files])});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const id=e.target.id;if(id==='newName')A.newFac();if(id==='customLamp')A.custom();if(id==='placeIn'||id==='baseIn'||id==='wIn'){e.preventDefault();A.next()}});
 
 // 起動
