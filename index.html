@@ -45,6 +45,7 @@ html[data-skin=classic]{--bg:#fff;--page:#fff;--ink:#111;--sub:#6b6b6b;--line:#d
 html[data-skin=classic] header.top{border-bottom:3px solid var(--ink);box-shadow:none}html[data-skin=classic] .stats,html[data-skin=classic] .sum{border-top-color:var(--ink)}html[data-skin=classic] .btn.k{color:var(--bg)}
 .cam{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:84px;border-radius:14px;background:var(--red);color:#fff;font-size:22px;font-weight:800;margin:8px 0 10px;cursor:pointer}.cam input,.lib input{display:none}
 .lib{display:block;text-align:center;padding:12px;color:var(--red);font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer}
+.clr{position:relative}.clr input:placeholder-shown+button{display:none}.clr input{padding-right:52px}.clr button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;line-height:1}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{min-height:54px;border:2px solid var(--line);background:var(--bg);border-radius:12px;font-size:16px;font-weight:700;color:var(--ink);padding:4px}.tiles button.on{background:var(--red);border-color:var(--red);color:#fff}
 .acc{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;padding:8px 12px;margin-top:8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:19px;font-weight:800;text-align:left}.acc small{font-size:12px;font-weight:400;color:var(--sub);margin-left:10px}.acc i{font-style:normal;font-size:24px;line-height:1;transition:transform .15s;color:var(--sub)}.acc.open{border-color:var(--red);border-bottom-left-radius:0;border-bottom-right-radius:0}.acc.open i{transform:rotate(180deg);color:var(--red)}.acc.has span:after{content:'●';color:var(--red);font-size:12px;margin-left:8px;vertical-align:middle}
 .zlist.in{border:2px solid var(--red);border-top:0;border-radius:0 0 12px 12px;padding:0 8px}.zlist.in button:last-child{border-bottom:0}
@@ -328,8 +329,8 @@ WB.qty=r=>nav();
 W.color=r=>`<p class="q1">色味</p><div class="grid g2">${COLORS.map(c=>`<button class="ch ${r.color===c?'on':''}" data-a="color" data-v="${c}" style="min-height:68px;font-size:18px">${c}</button>`).join('')}</div>`;
 WB.color=()=>nav('次へ',1);
 W.place=r=>{const ps=[...new Set(S.fac.rows.slice().reverse().map(x=>x.place).filter(Boolean))];return `<p class="q1">使用場所</p>
- <input class="f" id="placeIn" data-f="place" placeholder="例：倉庫、ボイル前室" value="${esc(r.place)}" enterkeyhint="next" style="font-size:20px">
- ${ps.length?`<p class="grp">この施設で入力した場所</p><div class="grid g2">${ps.map(p=>`<button class="ch ${r.place===p?'on':''}" data-a="place" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}`};
+ <div class="clr"><input class="f" id="placeIn" data-f="place" placeholder="例：倉庫、ボイル前室" value="${esc(r.place)}" enterkeyhint="next" style="font-size:20px"><button data-a="clrPlace" aria-label="場所を消す">×</button></div>
+ ${ps.length?`<p class="grp">この施設で入力した場所（タップで入力）</p><div class="grid g2">${ps.map(p=>`<button class="ch ${r.place===p?'on':''}" data-a="place" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}`};
 WB.place=()=>nav('次へ',1);
 W.note=r=>`<p class="q1">留意点<span class="note" style="font-size:13px;font-weight:400"> 複数選べます</span></p>
  ${noteSets(r).map(([g,L])=>`<p class="grp">${g}</p><div class="grid ${L===SQ||L===PHI?'g4':''}">${L.map(n=>`<button class="ch ${(r.notes||[]).includes(n)?'on':''}" data-a="note" data-v="${n}">${n}</button>`).join('')}</div>`).join('')}
@@ -381,10 +382,11 @@ const A={
  home(){S.view='home';S.fac=null;render()},
  async facMenu(){const n=await ask('施設名を変更',{input:1,val:S.fac.name,ok:'変更'});if(n){S.fac.name=n;await save();render()}else if(n===''){}
  },
- async addRow(){const prev=S.fac.rows[S.fac.rows.length-1];S.cat=null;S.open=null;const r={id:uid(),kind:'',lamp:null,zi:null,custom:'',lights:1,base:'',w:'',units:'',color:'',place:prev?.place||'',notes:[],noteText:'',photos:[]};S.fac.rows.push(r);await save();S.rowId=r.id;S.view='wiz';S.step=0;render()},
+ async addRow(){const prev=S.fac.rows[S.fac.rows.length-1];S.cat=null;S.open=null;const r={id:uid(),kind:'',lamp:null,zi:null,custom:'',lights:1,base:'',w:'',units:'',color:'',place:'',notes:[],noteText:'',photos:[]};S.fac.rows.push(r);await save();S.rowId=r.id;S.view='wiz';S.step=0;render()},
  editRow(id){S.cat=null;S.open=null;S.rowId=id;S.view='wiz';S.step=SI('done');render()},
  toFac(){const r=row();if(r&&!hasL(r)&&!(+r.units)&&!(r.photos||[]).length){S.fac.rows=S.fac.rows.filter(x=>x!==r);save()}S.view='fac';render()},
  check(){S.view='check';render()},
+ async clrPlace(){const r=row();r.place='';await save();render();$('#placeIn')?.focus()},
  nm(v){try{localStorage.setItem('led-nm',v)}catch(e){}render()},
  skin(v){try{localStorage.setItem('led-skin',v)}catch(e){}document.documentElement.dataset.skin=v==='classic'?'classic':'';render()},
  async senkou(){try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');const buf=await buildSenkou();const d=new Date(),ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
@@ -494,7 +496,7 @@ document.addEventListener('input',async e=>{const t=e.target;
  if(t.id==='bulkPlace')setBulkPlace(t.value);
  if(t.dataset.bp){const r=S.fac.rows.find(x=>x.id===t.dataset.bp);r.place=t.value;save()}
  if(t.dataset.bq){const r=S.fac.rows.find(x=>x.id===t.dataset.bq);r.units=t.value===''?'':Math.max(0,parseInt(t.value)||0);bc(r);save()}});
-document.addEventListener('change',e=>{if((e.target.id==='phIn'||e.target.id==='phCam')&&e.target.files.length)addPhotos([...e.target.files])});
+document.addEventListener('change',e=>{if((e.target.id==='phIn'||e.target.id==='phCam')&&e.target.files.length){const fs=[...e.target.files];e.target.value='';addPhotos(fs)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const id=e.target.id;if(id==='newName')A.newFac();if(id==='customLamp')A.custom();if(id==='placeIn'||id==='baseIn'||id==='wIn'){e.preventDefault();A.next()}});
 
 // 起動
