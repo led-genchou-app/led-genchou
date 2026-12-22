@@ -55,7 +55,9 @@ html[data-skin=classic] header.top{border-bottom:3px solid var(--ink);box-shadow
 .btn:disabled{opacity:.35}
 .note{font-size:13px;color:var(--sub);margin:8px 0}
 .empty{padding:32px 8px;text-align:center;color:var(--sub)}
-input.f,textarea.f{width:100%;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+input.f,textarea.f{width:100%;font-size:19px;min-height:58px;padding:14px;border:2px solid var(--sub);border-radius:12px;background:var(--bg);color:var(--ink)}textarea.f{min-height:110px;line-height:1.5}.f::placeholder{color:var(--sub);opacity:.75}
+.lbl{margin:20px 0 8px;font-size:16px;font-weight:800;color:var(--ink)}
+.myed{border:2px solid var(--red);border-top:0;border-radius:0 0 12px 12px;padding:12px;margin-bottom:4px}.myl{list-style:none;margin:12px 0 0;padding:0}.myl li{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700}.myl button{min-height:40px;padding:0 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:#c0392b;font-weight:700}
 input.f:focus,textarea.f:focus{border-color:var(--ink);outline:0}
 h2{font-size:15px;margin:22px 0 8px;font-weight:900}
 </style>
@@ -184,6 +186,7 @@ const famWs=p=>[...new Set(ZL.filter(x=>pfx(x.n)===p&&/\d+形$/.test(x.n)).map(x
 const famBs=p=>[...new Set(ZL.filter(x=>pfx(x.n)===p).map(x=>x.b).filter(Boolean))];
 const gk=d=>d.replace(/\s*\d+(\.\d+)?(W|形)?/g,'').replace(/・$/,'')||d;
 function famSync(r){if(!r||!r.fam)return;if(r.w!==''&&r.w!=null){const n=r.fam+(+r.w)+'形',z=zfind(n);if(z){r.lamp=n;r.zi=z.i;r.custom=''}else{r.lamp=null;r.zi=null;r.custom=n}}else{r.lamp=null;r.zi=null;r.custom=''}}
+const MYN=()=>{try{return JSON.parse(localStorage.getItem('led-mynotes')||'[]')}catch(e){return[]}};const setMYN=a=>{try{localStorage.setItem('led-mynotes',JSON.stringify(a))}catch(e){}};
 const hasL=r=>!!(r.lamp||r.custom||r.fam);
 const uiOf=r=>r.fam?r.fcat:(uiByZ(catOf(r))?.k||'');
 const QUICK={'非常灯':['ミニハロゲン9W(JE形)','ミニハロゲン10W(JE形)','ミニハロゲン13W(JE形)','ミニハロゲン23W(JE形)','ミニハロゲン30W(JE形)','直管20形蛍光灯','直管40形蛍光灯(FL)','直管40形蛍光灯(Hf32)','FDL13形','FHT24形'],
@@ -200,7 +203,7 @@ const NOTE_TUBE=['逆フジW120','逆フジW150','逆フジW230','トラフ','�
 const COMMON=['直付け','埋込','吊下げ','防水','ブラケット','シーリング','防雨','防湿','和風'];
 const PHI=['100Φ','125Φ','150Φ','175Φ','200Φ'];
 const SQ=['□125','□150','□175','□200','□250','□275','□300','□350','□400','□450','□500','□530','□550','□600','□650','□680','□720'];
-function noteSets(r){const c=catOf(r)||'';const s=[];if(r.kind)s.push(['電源',['電源別','電源内蔵','発電機回路']]);if(r.kind==='誘導灯')s.push(['取付',['カベ直付','天井直付']]);if(c==='FHT'||c==='FDL')s.push(['サイズ',PHI]);else if(c==='FPL'||c==='FML')s.push(['サイズ',SQ]);else if(c==='直管蛍光灯'&&r.kind!=='誘導灯')s.push(['器具',NOTE_TUBE]);if(r.kind==='非常灯'&&['ミニハロゲン','ハロゲン','シリカ','クリプトン'].includes(uiOf(r)))s.push(['サイズ（Φ）',PHI],['サイズ（□）',SQ]);s.push(['取付・種類',COMMON],['その他',['器具交換']]);return s}
+function noteSets(r){const c=catOf(r)||'';const s=[];if(r.kind)s.push(['電源',['電源別','電源内蔵','発電機回路']]);if(r.kind==='誘導灯')s.push(['取付',['カベ直付','天井直付']],['表示面',['片面','両面']]);if(c==='FHT'||c==='FDL')s.push(['サイズ',PHI]);else if(c==='FPL'||c==='FML')s.push(['サイズ',SQ]);else if(c==='直管蛍光灯'&&r.kind!=='誘導灯')s.push(['器具',NOTE_TUBE]);if(r.kind==='非常灯'&&['ミニハロゲン','ハロゲン','シリカ','クリプトン'].includes(uiOf(r)))s.push(['サイズ（Φ）',PHI],['サイズ（□）',SQ]);s.push(['取付・種類',COMMON],['その他',['器具交換']]);return s}
 const wTxt=r=>r.w!==''&&r.w!=null?r.w+'W':'';
 const STEPS=[['lamp','①ランプ'],['base','②口金'],['w','③W数'],['qty','④数量'],['color','⑤色味'],['place','⑥使用場所'],['note','⑦留意点'],['photo','⑧写真'],['done','確認']];
 const SI=k=>STEPS.findIndex(s=>s[0]===k);
@@ -302,14 +305,14 @@ W.lamp=r=>{const cat=S.cat!==undefined&&S.cat!==null?S.cat:(uiOf(r)||(r.kind==='
  ${hasL(r)?`<div class="cur sel">選択中：<b>${esc(title(r))}</b></div>`:''}
  ${r.kind?`<p class="grp">${r.kind}でよく使うランプ</p><div class="grid g2">${QUICK[r.kind].map(n=>zb(zfind(n))).join('')}</div>`:''}
  <p class="q1" style="margin-top:18px">現在のランプ</p>
+ <button class="acc" style="margin-top:0;margin-bottom:6px" data-a="grp" data-v="__custom"><span>✎ 一覧にないランプを手入力</span><i>⌄</i></button>
+ ${S.open==='__custom'||(r.custom&&!r.fam&&!r.multi?.length)?`<div class="newf" style="margin-top:8px"><input class="f" id="customLamp" placeholder="ランプ名を入力" value="${esc(r.fam?'':r.custom)}"><button class="btn k" data-a="custom">決定</button></div><p class="note">※ゼロナビに取り込むとエラーになる場合があります</p>`:''}
  <div id="cats">${tiles}</div>
  <div id="catList">${body}</div>
  ${isTube(r)?`<p class="q1" id="lightsQ" style="margin-top:20px">灯数</p><div class="grid g4">${[1,2,3,4].map(n=>`<button class="ch ${r.lights===n?'on':''}" data-a="lights" data-v="${n}">${n}灯</button>`).join('')}</div>`:''}
- <button class="acc" style="margin-top:18px" data-a="grp" data-v="__custom"><span>一覧にない場合は手入力</span><i>⌄</i></button>
- ${S.open==='__custom'||(r.custom&&!r.fam&&!r.multi?.length)?`<div class="newf" style="margin-top:8px"><input class="f" id="customLamp" placeholder="ランプ名を入力" value="${esc(r.fam?'':r.custom)}"><button class="btn k" data-a="custom">決定</button></div><p class="note">※ゼロナビに取り込むとエラーになる場合があります</p>`:''}`};
+`};
 WB.lamp=()=>nav();
-W.base=r=>`<p class="q1">口金</p>${r.fam&&famBs(r.fam).length?`<p class="grp">${esc(r.fam)}でよく使う口金</p><div class="grid g4">${famBs(r.fam).map(b=>`<button class="ch ${r.base===b?'on':''}" data-a="base" data-v="${b}">${b}</button>`).join('')}</div><p class="grp">すべての口金</p>`:''}${r.base?`<div class="cur">現在：<b>${esc(r.base)}</b></div>`:''}<div class="grid g4">${BASES.map(b=>`<button class="ch ${r.base===b?'on':''}" data-a="base" data-v="${b}">${b}</button>`).join('')}</div>
- <p class="grp">その他</p><input class="f" id="baseIn" data-f="base" placeholder="口金を入力" value="${BASES.includes(r.base)?'':esc(r.base)}">`;
+W.base=r=>`<p class="q1">口金</p><p class="lbl" style="margin-top:8px">✎ 一覧にない口金を手入力</p><input class="f" id="baseIn" data-f="base" placeholder="口金を入力" value="${BASES.includes(r.base)?'':esc(r.base)}"><p class="grp">一覧から選ぶ</p>${r.fam&&famBs(r.fam).length?`<p class="grp">${esc(r.fam)}でよく使う口金</p><div class="grid g4">${famBs(r.fam).map(b=>`<button class="ch ${r.base===b?'on':''}" data-a="base" data-v="${b}">${b}</button>`).join('')}</div><p class="grp">すべての口金</p>`:''}${r.base?`<div class="cur">現在：<b>${esc(r.base)}</b></div>`:''}<div class="grid g4">${BASES.map(b=>`<button class="ch ${r.base===b?'on':''}" data-a="base" data-v="${b}">${b}</button>`).join('')}</div>`;
 WB.base=()=>nav('次へ',1);
 W.w=r=>{if(r.fam){const ws=famWs(r.fam);return `<p class="q1">W数</p><p class="note">Excelでは「${esc(r.fam)}${r.w!==''&&r.w!=null?+r.w:'〇〇'}形」と出力します</p>
  <input class="f num" id="wIn" data-f="w" type="number" inputmode="decimal" placeholder="W数を入力" value="${esc(r.w)}" style="font-size:28px;text-align:center">
@@ -333,10 +336,13 @@ W.place=r=>{const ps=[...new Set(S.fac.rows.slice().reverse().map(x=>x.place).fi
  ${ps.length?`<p class="grp">この施設で入力した場所（タップで入力）</p><div class="grid g2">${ps.map(p=>`<button class="ch ${r.place===p?'on':''}" data-a="place" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}`};
 WB.place=()=>nav('次へ',1);
 W.note=r=>`<p class="q1">留意点<span class="note" style="font-size:13px;font-weight:400"> 複数選べます</span></p>
+ <p class="lbl" style="margin-top:8px">✎ 手入力（自由に書けます）</p><textarea class="f" id="noteIn" data-f="noteText" rows="2" placeholder="例：天高2.5m、高所">${esc(r.noteText)}</textarea><p class="note">天井高は「天高2.5m」のように m を付けて書くと、選定相談シートの天高欄に入ります。</p>
  ${noteSets(r).map(([g,L])=>`<p class="grp">${g}</p><div class="grid ${L===SQ||L===PHI?'g4':''}">${L.map(n=>`<button class="ch ${(r.notes||[]).includes(n)?'on':''}" data-a="note" data-v="${n}">${n}</button>`).join('')}</div>`).join('')}
+ <p class="grp">登録した留意点</p>${MYN().length?`<div class="grid">${MYN().map(n=>`<button class="ch ${(r.notes||[]).includes(n)?'on':''}" data-a="note" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:'<p class="note">よく使う留意点を登録すると、ここに出ます。</p>'}
+ <button class="acc" style="margin-top:8px" data-a="myEdit"><span>＋ 留意点を登録・編集</span><i>⌄</i></button>
+ ${S.myEdit?`<div class="myed"><div class="newf"><input class="f" id="myNoteIn" placeholder="例：高天井、2連" enterkeyhint="done"><button class="btn p" data-a="addMyNote">登録</button></div>${MYN().length?`<ul class="myl">${MYN().map((n,i)=>`<li><span>${esc(n)}</span><button data-a="delMyNote" data-v="${i}" aria-label="${esc(n)}を削除">削除</button></li>`).join('')}</ul>`:''}<p class="note">登録した留意点はこのiPhoneに保存され、すべての施設・器具で使えます。</p></div>`:''}
  ${(r.notes||[]).includes('吊下げ')?`<p class="grp">吊下げの長さ</p><div class="newf"><input class="f num" id="hangIn" data-f="hang" type="number" inputmode="numeric" placeholder="例：30" value="${esc(r.hang)}" style="font-size:22px;text-align:center"><span style="align-self:center;font-weight:700">cm</span></div>`:''}
- <p class="grp">自由入力</p><textarea class="f" id="noteIn" data-f="noteText" rows="2" placeholder="例：天高2.5m、高所">${esc(r.noteText)}</textarea><p class="note">天井高は「天高2.5m」のように m を付けて書くと、選定相談シートの天高欄に入ります。</p>
- ${r.kind?`<p class="grp">型番（分かれば）</p><input class="f" id="modelIn" data-f="model" placeholder="例：KSH2751M" value="${esc(r.model)}" autocapitalize="characters"><p class="note">iPhoneの写真アプリで、写真の文字を長押しするとコピーできます。分からなければ空欄で大丈夫です。</p>`:''}`;
+ ${r.kind?`<p class="lbl">✎ 型番（分かれば）</p><input class="f" id="modelIn" data-f="model" placeholder="例：KSH2751M" value="${esc(r.model)}" autocapitalize="characters"><p class="note">iPhoneの写真アプリで、写真の文字を長押しするとコピーできます。分からなければ空欄で大丈夫です。</p>`:''}`;
 WB.note=()=>nav('次へ',1);
 W.photo=r=>`<p class="q1">写真${(r.photos||[]).length?`<span class="note" style="font-size:14px;font-weight:400">（${r.photos.length}枚）</span>`:''}</p><label class="cam">📷 写真を撮る<input type="file" id="phCam" accept="image/*" capture="environment"></label>
  <label class="lib">ライブラリから写真を選択<input type="file" id="phIn" accept="image/*" multiple></label>
@@ -386,6 +392,9 @@ const A={
  editRow(id){S.cat=null;S.open=null;S.rowId=id;S.view='wiz';S.step=SI('done');render()},
  toFac(){const r=row();if(r&&!hasL(r)&&!(+r.units)&&!(r.photos||[]).length){S.fac.rows=S.fac.rows.filter(x=>x!==r);save()}S.view='fac';render()},
  check(){S.view='check';render()},
+ myEdit(){S.myEdit=!S.myEdit;render();if(S.myEdit)setTimeout(()=>$('#myNoteIn')?.focus(),50)},
+ addMyNote(){const v=($('#myNoteIn')?.value||'').trim();if(!v){toast('留意点を入力してください');return}const a=MYN();if(a.includes(v)){toast('登録済みです');return}a.push(v);setMYN(a);render();toast('登録しました')},
+ async delMyNote(i){const a=MYN();const n=a[+i];if(!await ask(`「${n}」を登録から削除しますか？（入力済みの器具には残ります）`,{ok:'削除',danger:1}))return;a.splice(+i,1);setMYN(a);render()},
  async clrPlace(){const r=row();r.place='';await save();render();$('#placeIn')?.focus()},
  nm(v){try{localStorage.setItem('led-nm',v)}catch(e){}render()},
  skin(v){try{localStorage.setItem('led-skin',v)}catch(e){}document.documentElement.dataset.skin=v==='classic'?'classic':'';render()},
