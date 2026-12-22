@@ -1,5 +1,5 @@
 // LED現調入力：オフラインでも開けるようにファイルを保存しておく
-const V='led-genchou-v14';
+const V='led-genchou-v15';
 const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
 const FILES=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png',...LIBS];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
