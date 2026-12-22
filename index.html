@@ -46,6 +46,8 @@ html[data-skin=classic] header.top{border-bottom:3px solid var(--ink);box-shadow
 .cam{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:84px;border-radius:14px;background:var(--red);color:#fff;font-size:22px;font-weight:800;margin:8px 0 10px;cursor:pointer}.cam input,.lib input{display:none}
 .lib{display:block;text-align:center;padding:12px;color:var(--red);font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer}
 .clr{position:relative}.clr input:placeholder-shown+button{display:none}.clr input{padding-right:52px}.clr button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;line-height:1}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}.kp button{min-height:62px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:26px;font-weight:800}.kp button:active{background:var(--line)}.kp .op{background:var(--page);color:var(--red);font-size:24px}.kp .eq{background:var(--red);border-color:var(--red);color:#fff}.kp .z{grid-column:span 2}
+.kpx{min-height:24px;margin:4px 0 0;text-align:center;font-size:18px;font-weight:700;color:var(--sub)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles button{min-height:54px;border:2px solid var(--line);background:var(--bg);border-radius:12px;font-size:16px;font-weight:700;color:var(--ink);padding:4px}.tiles button.on{background:var(--red);border-color:var(--red);color:#fff}
 .acc{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;padding:8px 12px;margin-top:8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:19px;font-weight:800;text-align:left}.acc small{font-size:12px;font-weight:400;color:var(--sub);margin-left:10px}.acc i{font-style:normal;font-size:24px;line-height:1;transition:transform .15s;color:var(--sub)}.acc.open{border-color:var(--red);border-bottom-left-radius:0;border-bottom-right-radius:0}.acc.open i{transform:rotate(180deg);color:var(--red)}.acc.has span:after{content:'●';color:var(--red);font-size:12px;margin-left:8px;vertical-align:middle}
 .zlist.in{border:2px solid var(--red);border-top:0;border-radius:0 0 12px 12px;padding:0 8px}.zlist.in button:last-child{border-bottom:0}
@@ -323,10 +325,15 @@ W.w=r=>{if(r.fam){const ws=famWs(r.fam);return `<p class="q1">W数</p><p class="
 WB.w=()=>nav('次へ',1);
 W.qty=r=>`<div class="cur"><span>${esc(title(r))}</span><span>口金 <b>${esc(r.base||'—')}</b></span><span><b>${esc(wTxt(r)||'—')}</b></span><button data-a="go" data-v="${SI('base')}">口金・W変更</button></div>
  <p class="q1">台数</p>
- <div class="qty"><button data-a="qty" data-v="-1" aria-label="1台減らす">−</button><input class="num" id="unitsIn" data-f="units" type="number" inputmode="numeric" value="${esc(r.units)}" placeholder="0"><button data-a="qty" data-v="1" aria-label="1台増やす">＋</button></div>
+ <div class="qty"><button data-a="qty" data-v="-1" aria-label="1台減らす">−</button><input class="num" id="unitsIn" type="text" inputmode="none" readonly value="${esc(r.units)}" placeholder="0" aria-label="台数"><button data-a="qty" data-v="1" aria-label="1台増やす">＋</button></div>
  <p class="calc" id="calc">${calcTxt(r)}</p>
+ <p class="kpx" id="kpExpr">${kpExprTxt()}</p>
+ <div class="kp">${['7','8','9','BS','4','5','6','C','1','2','3','+','0','00','='].map(k=>`<button data-a="kp" data-v="${k}" class="${k==='='?'eq':/^[0-9]+$/.test(k)?'':'op'} ${k==='0'?'z':''}" aria-label="${{BS:'1文字消す',C:'クリア','+':'たす','=':'合計'}[k]||k}">${{BS:'⌫',C:'C','+':'＋','=':'＝'}[k]||k}</button>`).join('')}</div>
+ <p class="note">「＋」で足し算できます（例：3＋2 → 5台）</p>
  <p class="grp">灯数</p><div class="grid g4">${[1,2,3,4].map(n=>`<button class="ch ${r.lights===n?'on':''}" data-a="lights2" data-v="${n}">${n}灯</button>`).join('')}</div>
- <p class="grp">すぐ選ぶ</p><div class="grid g4">${[1,2,3,4,5,6,8,10,12,15,20,30].map(n=>`<button class="ch" data-a="setQty" data-v="${n}">${n}</button>`).join('')}</div>`;
+`;
+const kpSum=e=>e.split('+').filter(Boolean).reduce((a,x)=>a+(+x||0),0);
+const kpExprTxt=()=>S.kp&&S.kp.includes('+')?esc(S.kp.replace(/\+/g,' ＋ '))+' ＝ '+kpSum(S.kp)+'台':'';
 const calcTxt=r=>`${+r.units||0}台 × ${r.lights||1}灯 ＝ <b class="num">${tubes(r)}</b> 本`;
 WB.qty=r=>nav();
 W.color=r=>`<p class="q1">色味</p><div class="grid g2">${COLORS.map(c=>`<button class="ch ${r.color===c?'on':''}" data-a="color" data-v="${c}" style="min-height:68px;font-size:18px">${c}</button>`).join('')}</div>`;
@@ -376,11 +383,14 @@ const mon=p=>{const h=S.fac.hours?.[p];const v=(+h?.h||0)*(+h?.d||0);return v?`$
 // 写真サムネイル
 const urls=new Map();
 async function hydrate(){const steps=$('#steps .on');if(steps)steps.scrollIntoView({inline:'center',block:'nearest'});
+ if(S.fp&&S.view==='wiz'&&STEPS[S.step]?.[0]==='place'){S.fp=false;const el=$('#placeIn');if(el){try{el.focus({preventScroll:true});const n=el.value.length;el.setSelectionRange(n,n)}catch(e){}}}document.getElementById('kbPrime')?.remove();
  for(const img of document.querySelectorAll('img[data-ph]')){const id=img.dataset.ph;if(!urls.has(id)){const b=await db.getPh(id);if(b)urls.set(id,URL.createObjectURL(b))}if(urls.has(id))img.src=urls.get(id)}
 }
 
 // ===== 操作 =====
-const go=k=>{S.step=typeof k==='number'?k:SI(k);render()};
+const go=k=>{S.step=typeof k==='number'?k:SI(k);S.kp=null;if(STEPS[S.step]?.[0]==='place')S.fp=true;render()};
+function primeKB(){let kb=document.getElementById('kbPrime');if(!kb){kb=document.createElement('input');kb.id='kbPrime';kb.setAttribute('aria-hidden','true');kb.tabIndex=-1;kb.style.cssText='position:fixed;top:30%;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;background:transparent';document.body.append(kb)}try{kb.focus({preventScroll:true})}catch(e){}}
+function toPlace(a,v){if(S.view!=='wiz')return false;const cur=S.step,P=SI('place');return (a==='color')||(a==='next'&&cur===P-1)||(a==='prev'&&cur===P+1)||(a==='go'&&+v===P)}
 function nextFromLamp(r){if(r.base&&r.w)go('qty');else if(!r.base)go('base');else go('w')}
 const A={
  async newFac(){const n=$('#newName').value.trim();if(!n){toast('施設名を入力してください');$('#newName').focus();return}const f={id:uid(),name:n,date:today(),rows:[],hours:{},memo:''};S.facs.push(f);await db.putFac(f);S.fac=f;S.view='fac';render()},
@@ -410,7 +420,7 @@ const A={
  bulkDone(){const miss=S.bulk.map(id=>S.fac.rows.find(r=>r.id===id)).filter(r=>r&&(!r.place||!(+r.units))).length;S.view='fac';render();if(miss)toast(`場所か数量が未入力の行が${miss}行あります`)},
  go(v){go(+v)},
  prev(){if(S.step>0)go(S.step-1)},
- next(){const k=STEPS[S.step][0],r=row();if(k==='lamp'){if(!hasL(r)){toast('ランプを選んでください');return}return nextFromLamp(r)}if(k==='base'&&r.w)return go('qty');if(k==='qty'&&!(+r.units)){toast('台数を入力してください');$('#unitsIn').focus();return}go(S.step+1)},
+ next(){const k=STEPS[S.step][0],r=row();if(k==='lamp'){if(!hasL(r)){toast('ランプを選んでください');return}return nextFromLamp(r)}if(k==='base'&&r.w)return go('qty');if(k==='qty'&&!(+r.units)){toast('台数を入力してください');return}go(S.step+1)},
  async kind(v){const r=row();r.kind=v==='一般照明'?'':v;S.cat=r.kind==='非常灯'?'ミニハロゲン':null;S.open=null;await save();render()},
  async cat(v){const u=UI.find(x=>x.k===v);S.open=null;if(u?.fam&&famPfx(v).length===1)return A.fam(famPfx(v)[0],v);S.cat=S.cat===v&&!u?.fam?'':v;render();$('#catList')?.scrollIntoView({block:'start'});window.scrollBy(0,-90)},
  grp(v){S.open=S.open===v?'':v;render();if(S.open&&v!=='__custom'){const e=[...document.querySelectorAll('.acc')].find(b=>b.dataset.v===v);e?.scrollIntoView({block:'start'});window.scrollBy(0,-80)}},
@@ -425,7 +435,9 @@ const A={
  async custom(){const v=$('#customLamp').value.trim();if(!v){toast('ランプ名を入力してください');return}const r=row();r.fam='';r.multi=[];r.lamp=null;r.zi=null;r.custom=v;r.base='';r.w='';await save();nextFromLamp(r)},
  async base(v){const r=row();r.base=v;await save();r.w?go('qty'):go('w')},
  async w(v){const r=row();r.w=+v;await save();go('qty')},
- async qty(v){const r=row();r.units=Math.max(0,(+r.units||0)+(+v));await save();$('#unitsIn').value=r.units;$('#calc').innerHTML=calcTxt(r)},
+ async kp(v){const r=row();let e=S.kp??String(r.units||'');if(v==='C')e='';else if(v==='BS')e=e.slice(0,-1);else if(v==='+'){if(e&&!e.endsWith('+'))e+='+'}else if(v==='='){e=e?String(kpSum(e)):''}else{const last=e.split('+').pop();if(last==='0'||last==='')e=e.slice(0,e.length-last.length)+(v==='00'?'0':v).replace(/^0+(?=\d)/,'');else if(last.length<4)e+=v}
+  S.kp=e;r.units=e===''?'':kpSum(e);$('#unitsIn').value=r.units;$('#calc').innerHTML=calcTxt(r);$('#kpExpr').innerHTML=kpExprTxt();await save()},
+ async qty(v){const r=row();r.units=Math.max(0,(+r.units||0)+(+v));S.kp=String(r.units||'');if($('#kpExpr'))$('#kpExpr').innerHTML='';await save();$('#unitsIn').value=r.units;$('#calc').innerHTML=calcTxt(r)},
  async setQty(v){const r=row();r.units=+v;await save();$('#unitsIn').value=r.units;$('#calc').innerHTML=calcTxt(r)},
  async color(v){const r=row();r.color=r.color===v?'':v;await save();go('place')},
  async place(v){const r=row();r.place=v;await save();go('note')},
@@ -480,11 +492,15 @@ async function dl(name,blob){const file=new File([blob],name,{type:name.endsWith
 const hrs=p=>{const h=S.fac.hours?.[p||'（未設定）'];const v=(+h?.h||0)*(+h?.d||0);return v?Math.round(v*10)/10:''};
 const code=r=>outName(r);
 const tcol=r=>[r.kind,`${r.lights||1}灯`,notes(r)].filter(Boolean).join('/');
+const MT=['逆フジ','埋込','トラフ','笠付き','片笠','直付け','カベ直付','天井直付','ブラケット','シーリング','吊下げ'];
+function zsplit(r){const ns=r.notes||[],hit=[];const rest=ns.map(n=>{const t=MT.find(m=>n.startsWith(m));if(!t)return n;hit.push(t);const x=t==='吊下げ'?(r.hang?'吊下げ'+r.hang+'cm':''):n.slice(t.length);return {t,x}});
+ if(hit.length!==1)return{k:'',note:[r.kind,notes(r)].filter(Boolean).join('/')};
+ const ns2=rest.map(v=>typeof v==='string'?v:v.x).filter(Boolean);return{k:hit[0],note:[r.kind,[...ns2,r.noteText].filter(Boolean).join(' / ')].filter(Boolean).join('/')}}
 function tsv(k){return S.fac.rows.map(r=>(k==='be'?[code(r),r.base,r.w,tubes(r)]:k==='hj'?[hrs(r.place),'',1]:['',r.color,r.place,tcol(r)]).map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
 function buildBook(){const f=S.fac,wb=XLSX.utils.book_new();
- const h=['no.','現在のランプ','口金','W','現在の数量【本】','提案する数量【本】','kW','点灯時間','調光','調光率','kWh','基本料金単価','使用料金単価','再エネ+燃調','基本料金','使用料金','角度','色味','使用場所（試算エリア）','留意点'];
- const a=[h,...f.rows.map((r,i)=>[i+1,code(r),r.base,r.w===''?'':+r.w,tubes(r),'','',hrs(r.place),'',1,'','','','','','','',r.color,r.place,tcol(r)])];
- const s1=XLSX.utils.aoa_to_sheet(a);s1['!cols']=h.map((_,i)=>({wch:[5,14,8,6,8,8,5,8,5,6,5,5,5,5,5,5,5,8,20,30][i]}));XLSX.utils.book_append_sheet(wb,s1,'現在');
+ const h=['no.','現在のランプ','口金','W','現在の数量【本】','提案する数量【本】','kW','点灯時間','調光','調光率','kWh','基本料金単価','使用料金単価','再エネ+燃調','基本料金','使用料金','角度','色味','使用場所（試算エリア）','留意点','灯数','器具種別','台数'];
+ const a=[h,...f.rows.map((r,i)=>{const z=zsplit(r);return [i+1,code(r),r.base,r.w===''?'':+r.w,tubes(r),'','',hrs(r.place),'',1,'','','','','','','',r.color,r.place,z.note,r.lights||1,z.k,+r.units||0]})];
+ a.splice(1,0,h.map(()=>''));const s1=XLSX.utils.aoa_to_sheet(a);s1['!cols']=h.map((_,i)=>({wch:[5,14,8,6,8,8,5,8,5,6,5,5,5,5,5,5,5,8,20,30,6,10,6][i]}));XLSX.utils.book_append_sheet(wb,s1,'現在');
  const b=[['No.','使用場所','種別','ランプ','灯数','台数','本数','口金','W','色味','留意点','写真枚数','月間点灯時間'],...f.rows.map((r,i)=>[i+1,r.place,r.kind||'一般照明',outName(r),r.lights||1,+r.units||0,tubes(r),r.base,wTxt(r),r.color,notes(r),(r.photos||[]).length,hrs(r.place)])];
  const s2=XLSX.utils.aoa_to_sheet(b);s2['!cols']=[5,16,8,24,5,5,5,8,6,8,30,6,10].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,s2,'調査一覧');
  const ps=[...new Set(f.rows.map(r=>r.place||'（未設定）'))];
@@ -496,7 +512,7 @@ async function addPhotos(files){const r=row();toast('写真を保存中…');for
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.8)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 
 // イベント
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const f=A[t.dataset.a];if(f){e.preventDefault();f(t.dataset.v)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const f=A[t.dataset.a];if(f){e.preventDefault();if(toPlace(t.dataset.a,t.dataset.v))primeKB();f(t.dataset.v)}});
 document.addEventListener('input',async e=>{const t=e.target;
  if(t.dataset.f&&row()){const r=row();r[t.dataset.f]=t.value.trim?t.value:t.value;if(t.dataset.f==='units'){r.units=t.value===''?'':Math.max(0,parseInt(t.value)||0);$('#calc').innerHTML=calcTxt(r)}if(t.dataset.f==='w')r.w=t.value===''?'':+t.value;if(t.dataset.f==='hang')r.hang=t.value===''?'':+t.value;save()}
  if(t.dataset.h){const p=t.dataset.h;S.fac.hours[p]=S.fac.hours[p]||{d:26};S.fac.hours[p][t.dataset.k]=t.value===''?'':+t.value;const j=t.id.slice(1);$('#m'+j).textContent=mon(p);save()}
